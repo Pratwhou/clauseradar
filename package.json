@@ -1,0 +1,27 @@
+{
+  "name": "clauseradar",
+  "version": "1.0.0",
+  "description": "100% offline browser radar for contracts, Terms of Service, job offers & leases: highlights red-flag clauses, diffs sneaky policy updates, and drafts polite pushback emails.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "author": "Pratwhou",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Pratwhou/clauseradar.git"
+  },
+  "homepage": "https://pratwhou.github.io/clauseradar/",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "privacy",
+    "contracts",
+    "terms-of-service",
+    "policy-diff",
+    "offline-first",
+    "webapp",
+    "github-pages",
+    "agplv3",
+    "opensource"
+  ]
+}

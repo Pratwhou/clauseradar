@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="100% offline browser radar for contracts, Terms of Service, job offers, and leases. Spot red-flag clauses, diff sneaky policy updates, and draft polite pushback emails.">
+  <title>ClauseRadar — Spot Red Flags in Fine Print Offline</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="currentColor" opacity="0.14"/>
+          <circle cx="18" cy="18" r="10.5" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6"/>
+          <circle cx="18" cy="18" r="5" stroke="currentColor" stroke-width="2" fill="none"/>
+          <path d="M18 18l7.5-7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="23.5" cy="12.5" r="2.2" fill="currentColor"/>
+        </svg>
+        <div>
+          <h1 class="site-title">ClauseRadar</h1>
+          <p class="site-tagline">Plain-English red-flag radar for Terms of Service, job offers, leases &amp; contracts — 100% offline.</p>
+        </div>
+      </div>
+
+      <div class="privacy-pill" aria-label="Privacy guarantee">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Zero uploads · Runs in browser</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="workspace" tabindex="-1">
+    <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="tabs-shell">
+      <div class="tablist" role="tablist" aria-label="ClauseRadar tools">
+        <button type="button" role="tab" id="tab-scan" aria-selected="true" tabindex="0">Scan Document</button>
+        <button type="button" role="tab" id="tab-diff" aria-selected="false" tabindex="-1">Compare Policy Update</button>
+        <button type="button" role="tab" id="tab-pushback" aria-selected="false" tabindex="-1">Draft Pushback Email</button>
+      </div>
+
+      <!-- TAB 1: SCAN DOCUMENT -->
+      <div role="tabpanel" id="panel-scan" aria-labelledby="tab-scan" tabindex="0">
+        <div class="panel-inner">
+          <div class="preset-bar">
+            <span class="preset-label">Try a realistic sample:</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-preset="saas-tos">Predatory SaaS ToS</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-preset="job-offer">Strict Job Offer</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-preset="apartment-lease">Sneaky Lease</button>
+            <label for="file-upload" class="btn btn-ghost btn-sm">Load .txt / .md</label>
+            <input id="file-upload" type="file" accept=".txt,.md,.text,text/plain,text/markdown" class="visually-hidden">
+          </div>
+
+          <div class="scan-grid">
+            <section class="card" aria-labelledby="input-heading">
+              <div class="card-head">
+                <h2 id="input-heading">Paste Fine Print</h2>
+                <button type="button" id="btn-clear-scan" class="btn btn-ghost btn-sm">Clear</button>
+              </div>
+              <div class="field">
+                <label for="doc-title">Document title (optional)</label>
+                <input id="doc-title" type="text" maxlength="80" placeholder="e.g. Acme Corp Offer Letter" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="doc-text">Contract, policy, or offer text</label>
+                <span id="doc-hint" class="field-hint">Never sent anywhere — analyzed locally by 32 deterministic rules.</span>
+                <textarea id="doc-text" rows="12" aria-describedby="doc-hint" placeholder="Paste Terms of Service, privacy policy, employment offer, freelance contract, or lease here..."></textarea>
+              </div>
+              <div class="reader-head">
+                <h3>Annotated Clause Reader</h3>
+                <p class="subtle">Click any red flag on the right to jump straight to that clause.</p>
+              </div>
+              <div id="annotated-reader" class="reader-box" aria-label="Annotated document text"></div>
+            </section>
+
+            <aside class="results-col" aria-label="Scan results">
+              <section class="card grade-card" aria-labelledby="score-heading">
+                <div class="score-top">
+                  <div>
+                    <h2 id="score-heading">Fairness Grade</h2>
+                    <p id="score-meta" class="subtle">Paste text or load a sample to scan.</p>
+                  </div>
+                  <div id="grade-badge" class="grade-badge grade-empty" aria-live="polite">—</div>
+                </div>
+                <div class="score-bar-track" aria-hidden="true">
+                  <div id="score-bar-fill" class="score-bar-fill"></div>
+                </div>
+                <div class="count-row">
+                  <span id="cnt-critical" class="mini-pill pill-critical">0 Critical</span>
+                  <span id="cnt-caution" class="mini-pill pill-caution">0 Caution</span>
+                  <span id="cnt-watch" class="mini-pill pill-watch">0 Watch</span>
+                </div>
+                <div class="grade-actions">
+                  <button type="button" id="btn-export-md" class="btn btn-secondary btn-sm" disabled>Export Report (.md)</button>
+                  <button type="button" id="btn-send-pushback" class="btn btn-primary btn-sm" disabled>Draft Pushback Email</button>
+                </div>
+              </section>
+
+              <section class="card" aria-labelledby="cat-heading">
+                <h2 id="cat-heading">Risk Breakdown</h2>
+                <ul id="category-bars" class="category-list"></ul>
+              </section>
+
+              <section class="card" aria-labelledby="flags-heading">
+                <div class="card-head">
+                  <h2 id="flags-heading">Detected Red Flags</h2>
+                  <div class="filter-chips" role="group" aria-label="Filter by severity">
+                    <button type="button" class="chip-btn active" data-sev="all">All</button>
+                    <button type="button" class="chip-btn" data-sev="critical">Critical</button>
+                    <button type="button" class="chip-btn" data-sev="caution">Caution</button>
+                    <button type="button" class="chip-btn" data-sev="watch">Watch</button>
+                  </div>
+                </div>
+                <ul id="findings-list" class="findings-list"></ul>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: COMPARE POLICY UPDATE -->
+      <div role="tabpanel" id="panel-diff" aria-labelledby="tab-diff" hidden="until-found">
+        <div class="panel-inner">
+          <div class="preset-bar">
+            <span class="preset-label">Spot what changed overnight:</span>
+            <button type="button" id="btn-load-diff-demo" class="btn btn-primary btn-sm">Load Sneaky Update Demo (v1 → v2)</button>
+            <button type="button" id="btn-run-diff" class="btn btn-secondary btn-sm">Compare Now</button>
+          </div>
+
+          <div class="diff-inputs">
+            <div class="card field">
+              <label for="diff-old">Previous version (v1)</label>
+              <textarea id="diff-old" rows="10" placeholder="Paste the older policy or contract draft..."></textarea>
+            </div>
+            <div class="card field">
+              <label for="diff-new">Updated version (v2)</label>
+              <textarea id="diff-new" rows="10" placeholder="Paste the newly updated policy or contract draft..."></textarea>
+            </div>
+          </div>
+
+          <section id="diff-results" class="card diff-results" hidden aria-labelledby="diff-heading">
+            <div class="card-head">
+              <div>
+                <h2 id="diff-heading">Policy Update Delta</h2>
+                <p id="diff-summary-text" class="subtle"></p>
+              </div>
+              <div id="diff-score-pill" class="score-delta-pill"></div>
+            </div>
+
+            <h3>Newly Introduced Red Flags</h3>
+            <ul id="diff-added-flags" class="findings-list compact"></ul>
+
+            <h3>Clause-by-Clause Changes</h3>
+            <ul id="diff-lines" class="diff-lines"></ul>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 3: DRAFT PUSHBACK EMAIL -->
+      <div role="tabpanel" id="panel-pushback" aria-labelledby="tab-pushback" hidden="until-found">
+        <div class="panel-inner">
+          <div class="pushback-grid">
+            <section class="card" aria-labelledby="pb-options-heading">
+              <h2 id="pb-options-heading">Customize Your Counter-Email</h2>
+              <div class="field">
+                <label for="pb-doctype">Document type</label>
+                <select id="pb-doctype">
+                  <option value="job-offer">Job Offer / Employment Agreement</option>
+                  <option value="freelance">Freelance / Consulting Contract</option>
+                  <option value="lease">Apartment / Residential Lease</option>
+                  <option value="vendor">Vendor / SaaS Agreement</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="pb-recipient">Recipient name (optional)</label>
+                  <input id="pb-recipient" type="text" placeholder="e.g. Jordan">
+                </div>
+                <div class="field">
+                  <label for="pb-sender">Your name (optional)</label>
+                  <input id="pb-sender" type="text" placeholder="e.g. Alex">
+                </div>
+              </div>
+
+              <h3>Select flagged items to negotiate</h3>
+              <div id="pb-checkboxes" class="pb-checks"></div>
+            </section>
+
+            <section class="card" aria-labelledby="pb-preview-heading">
+              <div class="card-head">
+                <h2 id="pb-preview-heading">Ready-to-Send Draft</h2>
+                <button type="button" id="btn-copy-email" class="btn btn-primary btn-sm">Copy Email</button>
+              </div>
+              <div class="field">
+                <label for="pb-output" class="visually-hidden">Generated pushback email</label>
+                <textarea id="pb-output" rows="18" readonly></textarea>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Disclaimer:</strong> ClauseRadar uses open-source deterministic pattern matching purely for education and faster reading — it is not formal legal advice. Licensed under <strong>GNU AGPLv3</strong> · <a href="https://github.com/Pratwhou/clauseradar">Source &amp; Add New Rules on GitHub</a>.</p>
+  </footer>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
