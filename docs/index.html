@@ -52,9 +52,11 @@
             <button type="button" class="btn btn-secondary btn-sm" data-preset="saas-tos">Predatory SaaS ToS</button>
             <button type="button" class="btn btn-secondary btn-sm" data-preset="job-offer">Strict Job Offer</button>
             <button type="button" class="btn btn-secondary btn-sm" data-preset="apartment-lease">Sneaky Lease</button>
-            <label for="file-upload" class="btn btn-ghost btn-sm">Load .txt / .md</label>
-            <input id="file-upload" type="file" accept=".txt,.md,.text,text/plain,text/markdown" class="visually-hidden">
+            <label for="file-upload" class="btn btn-ghost btn-sm">Load contract file</label>
+            <input id="file-upload" type="file" accept=".txt,.md,.text,.pdf,.docx,text/plain,text/markdown" class="visually-hidden">
           </div>
+
+          <div id="file-drop" class="file-drop" role="region" aria-label="Drop a contract file">Drop a TXT, MD, PDF or DOCX contract here. Files stay in your browser.</div>
 
           <div class="scan-grid">
             <section class="card" aria-labelledby="input-heading">

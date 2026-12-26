@@ -1,3 +1,4 @@
+import { readContractFile } from './src/contract-file.mjs';
 import { analyzeDocument, exportMarkdownReport } from './src/analyzer.mjs';
 import { diffPolicyVersions } from './src/diff.mjs';
 import { PRESETS } from './src/presets.mjs';
@@ -333,8 +334,12 @@ function updatePushbackText() {
 }
 
 // Event wiring
-elDocText.addEventListener('input', renderScan);
+elDocText.addEventListener('input', () => {
+  ++fileLoadVersion;
+  renderScan();
+});
 document.getElementById('btn-clear-scan').addEventListener('click', () => {
+  ++fileLoadVersion;
   elDocTitle.value = '';
   elDocText.value = '';
   renderScan();
@@ -344,6 +349,7 @@ document.querySelectorAll('[data-preset]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const preset = PRESETS[btn.dataset.preset];
     if (!preset) return;
+    ++fileLoadVersion;
     elDocTitle.value = preset.title;
     elDocText.value = preset.text;
     elPbDocType.value = preset.docType;
@@ -352,17 +358,46 @@ document.querySelectorAll('[data-preset]').forEach((btn) => {
   });
 });
 
-document.getElementById('file-upload').addEventListener('change', (e) => {
-  const file = e.target.files?.[0];
+const elFileUpload = document.getElementById('file-upload');
+const elFileDrop = document.getElementById('file-drop');
+let fileLoadVersion = 0;
+
+async function loadContract(file) {
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
+  const version = ++fileLoadVersion;
+  announce('Reading ' + file.name + ' locally…');
+  try {
+    const text = await readContractFile(file);
+    if (version !== fileLoadVersion) return;
+    if (!text.trim()) {
+      announce('No selectable text found. Scanned PDFs require OCR before loading.');
+      return;
+    }
     elDocTitle.value = file.name;
-    elDocText.value = String(reader.result ?? '');
+    elDocText.value = text;
     renderScan();
-    announce(`Loaded ${file.name}`);
-  };
-  reader.readAsText(file);
+    announce('Loaded ' + file.name);
+  } catch (error) {
+    if (version === fileLoadVersion) announce('Could not read file: ' + (error.message || 'Unknown error.'));
+  }
+}
+
+elFileUpload.addEventListener('change', () => {
+  const file = elFileUpload.files?.[0];
+  elFileUpload.value = '';
+  loadContract(file);
+});
+elFileDrop.addEventListener('dragover', (event) => {
+  event.preventDefault();
+  elFileDrop.classList.add('drag-over');
+});
+elFileDrop.addEventListener('dragleave', () => elFileDrop.classList.remove('drag-over'));
+elFileDrop.addEventListener('drop', (event) => {
+  event.preventDefault();
+  elFileDrop.classList.remove('drag-over');
+  const files = event.dataTransfer?.files;
+  if (files?.length > 1) announce('Choose one contract at a time.');
+  else loadContract(files?.[0]);
 });
 
 document.querySelectorAll('[data-sev]').forEach((btn) => {

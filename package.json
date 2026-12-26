@@ -11,7 +11,8 @@
   },
   "homepage": "https://pratwhou.github.io/clauseradar/",
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "build": "node scripts/build-parsers.mjs"
   },
   "keywords": [
     "privacy",
@@ -23,5 +24,10 @@
     "github-pages",
     "agplv3",
     "opensource"
-  ]
+  ],
+  "devDependencies": {
+    "esbuild": "0.25.0",
+    "fflate": "0.8.2",
+    "pdfjs-dist": "4.10.38"
+  }
 }
