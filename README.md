@@ -25,6 +25,12 @@ Existing tools require uploading sensitive private contracts to random cloud AI 
 3. **One-Click Diplomatic Pushback Email Builder** — pick the flagged items you care about and copy a polite, ready-to-send counter-proposal email.
 4. **Markdown Report Export** — save a shareable summary offline.
 
+## Load a contract file
+
+Choose or drop a TXT, MD, PDF, or DOCX file in the scan tab. Text and Markdown load directly. PDF and DOCX parsers load locally on demand from the bundled assets. Scanned PDFs without selectable text require OCR beforehand.
+
+To rebuild the bundled parsers after editing their source, run npm ci and npm run build. Commit the updated docs/vendor files with the source changes.
+
 ## Add a Red-Flag Rule in 10 Lines
 
 Contributions are the superpower of ClauseRadar! Add a new object to `docs/src/rules.mjs`:

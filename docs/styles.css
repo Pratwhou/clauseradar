@@ -686,3 +686,15 @@ textarea {
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
   z-index: 200;
 }
+
+.file-drop {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px dashed var(--border, #94a3b8);
+  border-radius: 10px;
+  color: var(--muted, #64748b);
+}
+.file-drop.drag-over {
+  border-color: var(--accent, #2563eb);
+  background: var(--surface, #f1f5f9);
+}
